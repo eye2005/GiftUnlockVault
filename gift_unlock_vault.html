@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Birthday Vault — Unlock the Surprise</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+  
+  :root {
+    --primary: #ff6b9d;
+    --primary-dark: #e55588;
+    --secondary: #ffd93d;
+    --accent: #6bcf7f;
+    --bg-dark: #0a0e27;
+    --bg-card: #151932;
+    --bg-light: #1e2447;
+    --text-light: #e8edf7;
+    --text-muted: #8b93b8;
+    --success: #4ade80;
+  }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1147 50%, #2d1b4e 100%);
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  
+  body::before {
+    content: '';
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255,107,157,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    top: -200px;
+    right: -200px;
+    pointer-events: none;
+  }
+  
+  body::after {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(107,207,127,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    bottom: -150px;
+    left: -150px;
+    pointer-events: none;
+  }
+  
+  .container {
+    max-width: 1100px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .card {
+    background: rgba(21, 25, 50, 0.7);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+  
+  .left {
+    padding: 32px;
+  }
+  
+  .header {
+    margin-bottom: 24px;
+  }
+  
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 400;
+  }
+  
+  .vault-container {
+    width: 100%;
+    height: 400px;
+    background: linear-gradient(135deg, rgba(30, 36, 71, 0.8) 0%, rgba(21, 25, 50, 0.9) 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid rgba(255, 107, 157, 0.1);
+    box-shadow: inset 0 2px 20px rgba(0, 0, 0, 0.3);
+  }
+  
+  .vault-container::before {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255,107,157,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    top: -50px;
+    left: -50px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+  }
+  
+  .vault-status {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    backdrop-filter: blur(10px);
+  }
+  
+  .vault-door {
+    width: 280px;
+    height: 280px;
+    background: linear-gradient(135deg, rgba(30, 36, 71, 1) 0%, rgba(21, 25, 50, 1) 100%);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    box-shadow: 
+      0 0 0 8px rgba(255, 255, 255, 0.02),
+      0 0 0 12px rgba(255, 255, 255, 0.01),
+      inset 0 2px 20px rgba(0, 0, 0, 0.3);
+    position: relative;
+    transition: all 0.6s ease;
+  }
+  
+  .vault-door.unlocked {
+    background: linear-gradient(135deg, rgba(107, 207, 127, 0.15) 0%, rgba(77, 222, 132, 0.1) 100%);
+    box-shadow: 
+      0 0 0 8px rgba(107, 207, 127, 0.1),
+      0 0 0 12px rgba(107, 207, 127, 0.05),
+      0 0 40px rgba(107, 207, 127, 0.3);
+  }
+  
+  .vault-wheel {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    box-shadow: 
+      0 4px 20px rgba(255, 107, 157, 0.4),
+      inset 0 2px 10px rgba(255, 255, 255, 0.2);
+    transition: transform 0.3s ease;
+  }
+  
+  .vault-wheel:hover {
+    transform: scale(1.05);
+  }
+  
+  .vault-label {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  
+  .vault-label.unlocked {
+    color: var(--success);
+  }
+  
+  .hidden-heart {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .hidden-heart:hover {
+    opacity: 0.3;
+  }
+  
+  .hint-text {
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(255, 107, 157, 0.05);
+    border-radius: 10px;
+    border-left: 3px solid var(--primary);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  
+  .right {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text-light);
+  }
+  
+  .challenges {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .challenge {
+    background: rgba(30, 36, 71, 0.6);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+  }
+  
+  .challenge.completed {
+    background: rgba(107, 207, 127, 0.1);
+    border-color: rgba(107, 207, 127, 0.3);
+  }
+  
+  .challenge-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .challenge-number {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--bg-light) 0%, var(--bg-card) 100%);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+  
+  .challenge.completed .challenge-number {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--success) 100%);
+    color: var(--bg-dark);
+  }
+  
+  .challenge-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-light);
+  }
+  
+  .challenge-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  
+  .challenge-desc em {
+    color: var(--primary);
+    font-style: italic;
+  }
+  
+  .input-group {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .input {
+    flex: 1;
+    padding: 10px 14px;
+    background: rgba(10, 14, 39, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: var(--text-light);
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.3s ease;
+  }
+  
+  .input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1);
+  }
+  
+  .input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .btn {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+    box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+  }
+  
+  .btn:active {
+    transform: translateY(0);
+  }
+  
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  
+  .pattern-keys {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  
+  .key {
+    width: 50px;
+    height: 50px;
+    background: rgba(30, 36, 71, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .key:hover {
+    background: rgba(50, 56, 91, 1);
+    transform: scale(1.05);
+  }
+  
+  .key:active {
+    transform: scale(0.95);
+  }
+  
+  .unlock-section {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  
+  .code-display {
+    background: rgba(10, 14, 39, 0.8);
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: var(--primary);
+    margin-bottom: 12px;
+    border: 2px dashed rgba(255, 255, 255, 0.1);
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .btn-unlock {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--success) 100%);
+    box-shadow: 0 4px 15px rgba(107, 207, 127, 0.3);
+  }
+  
+  .btn-unlock:hover {
+    box-shadow: 0 6px 20px rgba(107, 207, 127, 0.4);
+  }
+  
+  .final-reveal {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 243, 224, 0.95) 100%);
+    padding: 24px;
+    border-radius: 16px;
+    text-align: center;
+    margin-top: 16px;
+    box-shadow: 0 8px 32px rgba(255, 107, 157, 0.3);
+    animation: slideIn 0.5s ease;
+  }
+  
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .final-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--bg-dark);
+    margin-bottom: 12px;
+  }
+  
+  .final-message {
+    color: #4a3b47;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  
+  .confetti {
+    position: absolute;
+    pointer-events: none;
+    animation: fall 3s linear forwards;
+  }
+  
+  @keyframes fall {
+    to {
+      transform: translateY(500px) rotate(360deg);
+      opacity: 0;
+    }
+  }
+  
+  @media (max-width: 968px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+    
+    .vault-container {
+      height: 320px;
+    }
+    
+    .vault-door {
+      width: 240px;
+      height: 240px;
+    }
+    
+    .vault-wheel {
+      width: 80px;
+      height: 80px;
+      font-size: 32px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="card left">
+      <div class="header">
+        <h1>🎁 Birthday Vault</h1>
+        <p class="subtitle">Complete all three challenges to unlock your special surprise</p>
+      </div>
+      
+      <div class="vault-container" id="vaultArea">
+        <div class="vault-status" id="vaultStatus">Progress: 0 / 3</div>
+        
+        <div class="vault-door" id="door">
+          <div class="vault-wheel" id="wheel">💝</div>
+          <div class="vault-label" id="vaultLabel">LOCKED</div>
+        </div>
+        
+        <div class="hidden-heart" id="hiddenHeart">💗</div>
+      </div>
+      
+      <div class="hint-text">
+        💡 <strong>Hint:</strong> One challenge is hidden inside the vault. Look carefully and click what you discover!
+      </div>
+    </div>
+    
+    <div class="card right">
+      <div>
+        <h2 class="section-title">🎯 Challenges</h2>
+        
+        <div class="challenges">
+          <div class="challenge" id="challenge1">
+            <div class="challenge-header">
+              <div class="challenge-number" id="num1">1</div>
+              <div class="challenge-title">Find the Hidden Heart</div>
+            </div>
+            <div class="challenge-desc">
+              Search the vault carefully and click the secret heart to unlock this challenge.
+            </div>
+          </div>
+          
+          <div class="challenge" id="challenge2">
+            <div class="challenge-header">
+              <div class="challenge-number" id="num2">2</div>
+              <div class="challenge-title">Solve the Riddle</div>
+            </div>
+            <div class="challenge-desc">
+              <em>"I am a feeling between you and your princess for more than 5 years. What am I?"</em>
+            </div>
+            <div class="input-group">
+              <input type="text" class="input" id="riddleInput" placeholder="Your answer..." />
+              <button class="btn" id="checkBtn">Check</button>
+            </div>
+          </div>
+          
+          <div class="challenge" id="challenge3">
+            <div class="challenge-header">
+              <div class="challenge-number" id="num3">3</div>
+              <div class="challenge-title">Press the Pattern</div>
+            </div>
+            <div class="challenge-desc">
+              Tap this sequence: ❤️ → ⭐ → ❤️
+            </div>
+            <div class="pattern-keys" id="patternKeys">
+              <div class="key" data-key="heart">❤️</div>
+              <div class="key" data-key="star">⭐</div>
+              <div class="key" data-key="moon">🌙</div>
+              <div class="key" data-key="sparkle">✨</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="unlock-section">
+        <div class="code-display" id="codeDisplay">----</div>
+        <button class="btn btn-unlock" id="unlockBtn">🔓 Unlock Vault</button>
+        
+        <div id="finalReveal" style="display: none;">
+          <div class="final-reveal">
+            <div class="final-title">🎉 Happy Birthday! 🎉</div>
+            <div class="final-message">
+              You've unlocked the vault and discovered the surprise! You're amazing and I love you more than words can express. Here's to another wonderful year together! 💖
+            </div>
+            <button class="btn">Love You 💞</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// State management
+const state = {
+  challenge1: false,
+  challenge2: false,
+  challenge3: false
+};
+
+// Elements
+const vaultStatus = document.getElementById('vaultStatus');
+const door = document.getElementById('door');
+const wheel = document.getElementById('wheel');
+const vaultLabel = document.getElementById('vaultLabel');
+const hiddenHeart = document.getElementById('hiddenHeart');
+const riddleInput = document.getElementById('riddleInput');
+const checkBtn = document.getElementById('checkBtn');
+const patternKeys = document.getElementById('patternKeys');
+const codeDisplay = document.getElementById('codeDisplay');
+const unlockBtn = document.getElementById('unlockBtn');
+const finalReveal = document.getElementById('finalReveal');
+
+// Position hidden heart randomly
+function positionHiddenHeart() {
+  const vault = document.getElementById('vaultArea');
+  const rect = vault.getBoundingClientRect();
+  const x = 60 + Math.random() * (rect.width - 120);
+  const y = 60 + Math.random() * (rect.height - 120);
+  hiddenHeart.style.left = x + 'px';
+  hiddenHeart.style.top = y + 'px';
+}
+
+positionHiddenHeart();
+window.addEventListener('resize', positionHiddenHeart);
+
+// Challenge 1: Hidden Heart
+hiddenHeart.addEventListener('click', () => {
+  if (state.challenge1) return;
+  state.challenge1 = true;
+  completeChallenge(1);
+  hiddenHeart.style.display = 'none';
+});
+
+// Challenge 2: Riddle
+checkBtn.addEventListener('click', checkRiddle);
+riddleInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') checkRiddle();
+});
+
+function checkRiddle() {
+  const answer = riddleInput.value.trim().toLowerCase();
+  if (answer === 'love') {
+    if (!state.challenge2) {
+      state.challenge2 = true;
+      completeChallenge(2);
+      riddleInput.disabled = true;
+      checkBtn.disabled = true;
+      riddleInput.value = '✓ Correct!';
+    }
+  } else {
+    riddleInput.style.animation = 'shake 0.4s';
+    setTimeout(() => riddleInput.style.animation = '', 400);
+  }
+}
+
+// Challenge 3: Pattern
+const targetPattern = ['heart', 'star', 'heart'];
+let currentPattern = [];
+
+patternKeys.addEventListener('click', (e) => {
+  const key = e.target.dataset.key;
+  if (!key || state.challenge3) return;
+  
+  currentPattern.push(key);
+  e.target.style.animation = 'pulse 0.3s';
+  setTimeout(() => e.target.style.animation = '', 300);
+  
+  if (currentPattern.length > targetPattern.length) {
+    currentPattern.shift();
+  }
+  
+  if (currentPattern.length === targetPattern.length) {
+    if (currentPattern.join(',') === targetPattern.join(',')) {
+      state.challenge3 = true;
+      completeChallenge(3);
+      Array.from(patternKeys.children).forEach(el => el.style.pointerEvents = 'none');
+    } else {
+      currentPattern = [];
+    }
+  }
+});
+
+// Complete challenge
+function completeChallenge(num) {
+  const challenge = document.getElementById(`challenge${num}`);
+  const numEl = document.getElementById(`num${num}`);
+  
+  challenge.classList.add('completed');
+  numEl.textContent = '✓';
+  
+  updateProgress();
+}
+
+// Update progress
+function updateProgress() {
+  const completed = Object.values(state).filter(v => v).length;
+  vaultStatus.textContent = `Progress: ${completed} / 3`;
+  
+  if (completed === 3) {
+    generateCode();
+  }
+}
+
+// Generate unlock code
+function generateCode() {
+  const codes = ['LUV', 'U', '4EVR', '💝'];
+  const finalCode = codes.sort(() => 0.5 - Math.random()).join('-');
+  codeDisplay.textContent = finalCode;
+}
+
+// Unlock vault
+unlockBtn.addEventListener('click', () => {
+  const completed = Object.values(state).filter(v => v).length;
+  
+  if (completed < 3) {
+    door.style.animation = 'shake 0.5s';
+    setTimeout(() => door.style.animation = '', 500);
+    return;
+  }
+  
+  // Unlock animation
+  wheel.style.animation = 'spin 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+  
+  setTimeout(() => {
+    door.classList.add('unlocked');
+    vaultLabel.textContent = 'UNLOCKED';
+    vaultLabel.classList.add('unlocked');
+    finalReveal.style.display = 'block';
+    createConfetti();
+  }, 1500);
+});
+
+// Confetti effect
+function createConfetti() {
+  const emojis = ['💖', '✨', '🎉', '⭐', '💝', '🌟'];
+  const container = document.querySelector('.left');
+  
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      confetti.style.left = Math.random() * 100 + '%';
+      confetti.style.fontSize = (16 + Math.random() * 20) + 'px';
+      confetti.style.animationDelay = Math.random() * 0.3 + 's';
+      container.appendChild(confetti);
+      
+      setTimeout(() => confetti.remove(), 3000);
+    }, i * 100);
+  }
+}
+
+// Add shake animation
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(720deg); }
+  }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
